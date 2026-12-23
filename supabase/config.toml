@@ -1,0 +1,7 @@
+project_id = "instagram-tax"
+
+[functions.minutes]
+verify_jwt = false
+
+[functions.nightly]
+verify_jwt = false

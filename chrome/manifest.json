@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Instagram Tax",
+  "version": "0.1.0",
+  "description": "Track time on Instagram and report completed minutes to your private ledger.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "idle", "alarms"],
+  "host_permissions": [
+    "https://instagram.com/*",
+    "https://*.instagram.com/*",
+    "https://*.supabase.co/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [{
+    "matches": ["https://instagram.com/*", "https://*.instagram.com/*"],
+    "js": ["heartbeat.js"]
+  }],
+  "action": { "default_popup": "settings.html" },
+  "options_page": "settings.html"
+}

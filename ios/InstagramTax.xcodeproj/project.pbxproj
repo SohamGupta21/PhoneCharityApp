@@ -1,0 +1,456 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		581B4C9A3F22E59777AF8BE7 /* Embed monitor file */ = {
+			isa = PBXBuildFile;
+			fileRef = C84FA1EF658CE31A40F9AA02;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		E82BA1E184F91867D554D315 /* App InstagramTaxApp.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 9B3F66D23F23DFB3991CB444;
+		};
+		F73E94B4F7335A9C9509524D /* App TrackingView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 15144886A801FA456132CC52;
+		};
+		677A92791A5E1DF910CC9862 /* App TrackingSetup.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A742137AE789D4C1ED791B5A;
+		};
+		8B8F32C12D4CB672FBDEED66 /* App TrackingStore.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = F895A808EECBF7FFFC525FAE;
+		};
+		35CA8F95C5B1FC4488FF539A /* App MinuteUploader.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = E56DDBB228C7FB1FC25F2706;
+		};
+		50B5DCE08CE582A88B7F9272 /* App InstagramShield.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B8625901D62CA126CB8E3B11;
+		};
+		5D21752584B861F05310D4C2 /* Monitor MonitorExtension.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 17F2A822DC1662C8E5A79B17;
+		};
+		9727C057EA3491D3F63DDAA8 /* Monitor TrackingStore.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = F895A808EECBF7FFFC525FAE;
+		};
+		367218695567577C9688897B /* Monitor MinuteUploader.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = E56DDBB228C7FB1FC25F2706;
+		};
+		4B7C9B21444213D0E1507260 /* Monitor InstagramShield.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B8625901D62CA126CB8E3B11;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BA92B1C072CF52384780270C /* Monitor proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 985959785319747668373CC6;
+			proxyType = 1;
+			remoteGlobalIDString = 8FE9177AA31A215F6F19B6C3;
+			remoteInfo = InstagramTaxMonitor;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9BFE38EAACC7438E4F0663AA /* Embed app extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				581B4C9A3F22E59777AF8BE7,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		9B3F66D23F23DFB3991CB444 /* InstagramTaxApp.swift */ = {
+			isa = PBXFileReference;
+			path = InstagramTaxApp.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		15144886A801FA456132CC52 /* TrackingView.swift */ = {
+			isa = PBXFileReference;
+			path = TrackingView.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		A742137AE789D4C1ED791B5A /* TrackingSetup.swift */ = {
+			isa = PBXFileReference;
+			path = TrackingSetup.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		17F2A822DC1662C8E5A79B17 /* MonitorExtension.swift */ = {
+			isa = PBXFileReference;
+			path = MonitorExtension.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		9AC3B5AD93CBC0305C62F78F /* Info.plist */ = {
+			isa = PBXFileReference;
+			path = Info.plist;
+			lastKnownFileType = text.plist.xml;
+			sourceTree = "<group>";
+		};
+		F895A808EECBF7FFFC525FAE /* TrackingStore.swift */ = {
+			isa = PBXFileReference;
+			path = TrackingStore.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		E56DDBB228C7FB1FC25F2706 /* MinuteUploader.swift */ = {
+			isa = PBXFileReference;
+			path = MinuteUploader.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		B8625901D62CA126CB8E3B11 /* InstagramShield.swift */ = {
+			isa = PBXFileReference;
+			path = InstagramShield.swift;
+			lastKnownFileType = sourcecode.swift;
+			sourceTree = "<group>";
+		};
+		2CC79C9E300D3CB5CB811EEA /* Entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = InstagramTax.entitlements;
+			sourceTree = "<group>";
+		};
+		4623F0895B4DAB402B547039 /* App product */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = InstagramTax.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C84FA1EF658CE31A40F9AA02 /* Monitor product */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = InstagramTaxMonitor.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0D04BFEB7D64B71C74FC925C /* App */ = {
+			isa = PBXGroup;
+			path = App;
+			sourceTree = "<group>";
+			children = (
+				9B3F66D23F23DFB3991CB444,
+				15144886A801FA456132CC52,
+				A742137AE789D4C1ED791B5A,
+			);
+		};
+		4C2E1DF4570BEBD69829CCE1 /* Monitor */ = {
+			isa = PBXGroup;
+			path = Monitor;
+			sourceTree = "<group>";
+			children = (
+				17F2A822DC1662C8E5A79B17,
+				9AC3B5AD93CBC0305C62F78F,
+			);
+		};
+		E3C4B39D6D5013477C98CD58 /* Shared */ = {
+			isa = PBXGroup;
+			path = Shared;
+			sourceTree = "<group>";
+			children = (
+				F895A808EECBF7FFFC525FAE,
+				E56DDBB228C7FB1FC25F2706,
+				B8625901D62CA126CB8E3B11,
+			);
+		};
+		4EDC8BFAFC6BD936B849F38C /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+			children = (
+				4623F0895B4DAB402B547039,
+				C84FA1EF658CE31A40F9AA02,
+			);
+		};
+		40330AC15B9B4360CF36A5DF /* Main group */ = {
+			isa = PBXGroup;
+			sourceTree = "<group>";
+			children = (
+				0D04BFEB7D64B71C74FC925C,
+				4C2E1DF4570BEBD69829CCE1,
+				E3C4B39D6D5013477C98CD58,
+				2CC79C9E300D3CB5CB811EEA,
+				4EDC8BFAFC6BD936B849F38C,
+			);
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B493C97B9D81CEB4F8AFFC0C /* App target */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1CF34D43A8414B1C5EF20D6E;
+			buildPhases = (
+				97115DFB696E29BDBC2FED51,
+				9BFE38EAACC7438E4F0663AA,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				12AAD3046D615E6D5680417C,
+			);
+			name = InstagramTax;
+			productName = InstagramTax;
+			productReference = 4623F0895B4DAB402B547039;
+			productType = "com.apple.product-type.application";
+		};
+		8FE9177AA31A215F6F19B6C3 /* Monitor target */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FB1745BD76A75F03A7FD8B69;
+			buildPhases = (
+				360A1D1E43C99C961C4936A0,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = InstagramTaxMonitor;
+			productName = InstagramTaxMonitor;
+			productReference = C84FA1EF658CE31A40F9AA02;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		985959785319747668373CC6 /* Project */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					B493C97B9D81CEB4F8AFFC0C = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					8FE9177AA31A215F6F19B6C3 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = 9CFF64D8AE28E83EB00193AA;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 40330AC15B9B4360CF36A5DF;
+			productRefGroup = 4EDC8BFAFC6BD936B849F38C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B493C97B9D81CEB4F8AFFC0C,
+				8FE9177AA31A215F6F19B6C3,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		97115DFB696E29BDBC2FED51 /* App sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+			files = (
+				E82BA1E184F91867D554D315,
+				F73E94B4F7335A9C9509524D,
+				677A92791A5E1DF910CC9862,
+				8B8F32C12D4CB672FBDEED66,
+				35CA8F95C5B1FC4488FF539A,
+				50B5DCE08CE582A88B7F9272,
+			);
+		};
+		360A1D1E43C99C961C4936A0 /* Monitor sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+			files = (
+				5D21752584B861F05310D4C2,
+				9727C057EA3491D3F63DDAA8,
+				367218695567577C9688897B,
+				4B7C9B21444213D0E1507260,
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		12AAD3046D615E6D5680417C /* Monitor dependency */ = {
+			isa = PBXTargetDependency;
+			target = 8FE9177AA31A215F6F19B6C3;
+			targetProxy = BA92B1C072CF52384780270C;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6947E524C2DAB07AB0AD925F /* App Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = InstagramTax.entitlements;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sohamgupta.instagramtax;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Instagram Tax";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+		};
+		470431989E5839FC32F35A62 /* App Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = InstagramTax.entitlements;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sohamgupta.instagramtax;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Instagram Tax";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+		};
+		59FEC181B60734CFD05195D1 /* Monitor Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = InstagramTax.entitlements;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sohamgupta.instagramtax.monitor;
+				INFOPLIST_FILE = Monitor/Info.plist;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+		};
+		A112EFFEC8C5C73B5CB82C37 /* Monitor Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = InstagramTax.entitlements;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sohamgupta.instagramtax.monitor;
+				INFOPLIST_FILE = Monitor/Info.plist;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+		};
+		E20609128BE34B268B1C1700 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+		};
+		06D9FAC4492C016BD6137653 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1CF34D43A8414B1C5EF20D6E /* App configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6947E524C2DAB07AB0AD925F,
+				470431989E5839FC32F35A62,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FB1745BD76A75F03A7FD8B69 /* Monitor configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				59FEC181B60734CFD05195D1,
+				A112EFFEC8C5C73B5CB82C37,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9CFF64D8AE28E83EB00193AA /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20609128BE34B268B1C1700,
+				06D9FAC4492C016BD6137653,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 985959785319747668373CC6 /* Project */;
+}

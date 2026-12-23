@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light dark;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+main {
+  width: min(22rem, 90vw);
+  margin: 1rem auto;
+  padding: 0.5rem;
+}
+
+h1 { font-size: 1.4rem; margin: 0; }
+form, label { display: grid; gap: 0.35rem; }
+form { gap: 0.85rem; }
+input, button { font: inherit; padding: 0.45rem 0.6rem; }
+button { justify-self: start; cursor: pointer; }
+p { margin: 0.5rem 0; }

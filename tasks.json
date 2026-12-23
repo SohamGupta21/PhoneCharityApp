@@ -1,0 +1,18 @@
+{
+  "tasks": [
+    {"id": "database", "title": "Store and deduplicate daily minute events", "dependsOn": []},
+    {"id": "billing", "title": "Add nightly Stripe test billing and donation ledger", "dependsOn": ["database"]},
+    {"id": "chrome", "title": "Track active Instagram time in Chrome", "dependsOn": ["database"]},
+    {"id": "ios", "title": "Report Screen Time thresholds from iPhone", "dependsOn": ["database"]},
+    {"id": "verify", "title": "Test counting, ingest, and billing", "dependsOn": ["billing", "chrome", "ios"]},
+    {"id": "deliver", "title": "Document setup and publish the source", "dependsOn": ["verify"]}
+  ],
+  "dag": {
+    "database": ["billing", "chrome", "ios"],
+    "billing": ["verify"],
+    "chrome": ["verify"],
+    "ios": ["verify"],
+    "verify": ["deliver"],
+    "deliver": []
+  }
+}
