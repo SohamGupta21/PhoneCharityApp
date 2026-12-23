@@ -1,6 +1,6 @@
 # Instagram Tax
 
-The first 5 full minutes of Instagram each day are free across iPhone and Chrome combined. Every minute beyond that costs $1 USD, so 12 total minutes produce one $7 Stripe **test** charge. The ledger records a simulated donation after a successful test charge. The default donation workflow is a manual monthly donation through Every.org.
+The first 5 full minutes of Instagram each day are free across iPhone and Chrome combined. Every minute beyond that adds $1 USD to the donation total. For example, 12 minutes add $7 and produce one $7 Stripe **test** charge if test billing is configured. The default charity is Lurie Children’s Foundation. The apps link to its official donation page.
 
 ## 1. Set up Supabase
 
@@ -9,7 +9,7 @@ The first 5 full minutes of Instagram each day are free across iPhone and Chrome
 3. Copy `.env.example` to `.env`. Put a different random token in each of `IOS_DEVICE_TOKEN`, `CHROME_DEVICE_TOKEN`, and `NIGHTLY_TOKEN`. Run `openssl rand -hex 32` once per token. Keep `.env` private and put each device token only on its intended device.
 4. Run `supabase secrets set --env-file .env` and `supabase functions deploy minutes --no-verify-jwt`. The function validates its own device tokens. The clients need the project URL and their own token, and can start logging before Stripe is configured.
 
-To change the daily allowance, run `update public.tax_settings set free_minutes_per_day = 5 where singleton;` in SQL Editor with the number you want. The setting applies when the nightly job prepares a charge. Existing charges keep their original amount. Run `supabase db push` to apply the new allowance migration to an existing installation.
+To change the daily allowance, run `update public.tax_settings set free_minutes_per_day = 5 where singleton;` in SQL Editor with the number you want. The setting applies when the nightly job prepares a charge. Existing charges keep their original amount. Run `supabase db push` to apply new migrations to an existing installation.
 
 ## 2. Install on iPhone
 
@@ -29,7 +29,7 @@ iOS reports cumulative thresholds within each daily Screen Time interval. Higher
 
 The two sources are additive, including simultaneous use. Use a single Chrome profile and a single iPhone per backend. Each source has one daily high-water mark.
 
-## 4. Turn on Stripe test billing
+## 4. Optional Stripe test billing
 
 1. In a Stripe sandbox, put its test secret key into `STRIPE_TEST_SECRET_KEY` in `.env`. Run `node --env-file=.env scripts/stripe-setup.mjs start`, open the printed Stripe Checkout URL, and use Stripe's test card `4242 4242 4242 4242` with a future expiry and any valid-format CVC. The browser may show a loopback connection error after successful setup. The following command verifies the result directly. [Stripe test cards](https://docs.stripe.com/testing)
 2. Run the printed `verify` command with `node --env-file=.env` and copy its two values into `.env` as `STRIPE_TEST_CUSTOMER` and `STRIPE_TEST_PAYMENT_METHOD`. Run `supabase secrets set --env-file .env` and `supabase functions deploy nightly --no-verify-jwt`.
@@ -37,9 +37,17 @@ The two sources are additive, including simultaneous use. Use a single Chrome pr
 
 Stripe cards and keys stay server-side. The nightly action accepts test keys and checks the Stripe response before writing the donation ledger. The database combines deduplicated minutes from both devices and subtracts the allowance once per billing day. Days at or below the allowance are skipped. The database freezes each day's amount and allowance before payment and persists a Stripe idempotency key for retries. A decline or an unresolved retry after 20 hours goes to `review` in `daily_charges`. Investigate it in the Stripe sandbox before taking manual action. If a device uploads additional minutes after the day's amount is frozen, those rows have `late = true` in `minute_events` and do not trigger a second charge.
 
-## 5. Review and donate
+## 5. Donate to Lurie Children’s
 
-Review simulated charges in `daily_charges` and test donation entries in `donation_ledger`. To make a real donation, choose a charity on [Every.org](https://www.every.org/) and use the monthly total below. It applies the allowance each day and includes minutes that synced after a test charge. This build processes test payments only.
+The legal recipient is Ann & Robert H. Lurie Children's Hospital of Chicago Foundation, EIN 36-3357006. New entries in `donation_ledger` identify the Foundation and are marked `test_only`. [Foundation name and EIN](https://www.luriechildrens.org/en/ways-to-help/Ways-to-Give/gift-matching/)
+
+**Recommended.** Use the query below for a completed month, then enter that total as a one-time gift directly on the Foundation’s checkout. This includes minutes that synced after a test charge. The checkout also offers a fixed monthly gift. [Lurie Children’s donation form](https://my.luriechildrens.org/page/43035/donate/1)
+
+**Stripe.** The sample checkout and nightly charges run in test mode. A live payment would settle into your own Stripe account’s Payments balance. Stripe bans personal use of its services and prohibits processing without a bona fide good or service sold or donation accepted. Charging your own card into your own account to fund a later gift does not meet those terms. [Stripe General Terms, §1](https://stripe.com/legal/ssa#1-services) · [Stripe prohibited uses](https://stripe.com/legal/restricted-businesses) · [Stripe balances](https://docs.stripe.com/payments/balances)
+
+**Every.org.** The same Foundation is listed under EIN 36-3357006. Every.org receives the donation, issues the receipt, and later disburses the proceeds to the charity. Its public Donate Link can prefill an amount for a one-time, monthly, or yearly checkout. The public API documents no unattended variable donation endpoint. [Foundation listing](https://www.every.org/ann-and-robert-h-lurie-childrens-hospital-of-chicago-foundation) · [Every.org disbursements](https://support.every.org/hc/en-us/articles/360059359213-How-does-making-a-donation-on-Every-org-work) · [Donate Link API](https://docs.every.org/docs/donate-link) · [Public API overview](https://docs.every.org/docs/intro)
+
+**Automation option.** A funded Daffy donor-advised fund can submit variable grant recommendations for this Foundation through its API. The documented API minimum is $10 per grant. A future job could check each day and carry smaller balances forward until the minimum is reached. Daffy reviews and disburses grants on its own schedule. This build leaves grant submission to a separate authorized integration. [Foundation listing on Daffy](https://www.daffy.org/charities/363357006-ann-robert-h-lurie-childrens-hospital-of-chicago-foundation-chicago-il) · [Daffy Donations API](https://docs.daffy.org/ref/donations#create-donation) · [Daffy grant timing](https://help.daffy.org/en/articles/5596760-when-will-the-charity-receive-my-donation)
 
 ```sql
 with daily as (

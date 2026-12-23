@@ -5,8 +5,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { minuteHandler } from "../supabase/functions/_shared/ingest.mjs";
 import { nightlyHandler } from "../supabase/functions/_shared/billing.mjs";
 
-const [initialMigration, allowanceMigration] = await Promise.all(
-  ["202612230001_tax.sql", "202612230002_daily_allowance.sql"]
+const [initialMigration, allowanceMigration, recipientMigration] = await Promise.all(
+  ["202612230001_tax.sql", "202612230002_daily_allowance.sql", "202612230003_lurie_recipient.sql"]
     .map((file) => readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8")),
 );
 const envValues = {
@@ -33,6 +33,7 @@ async function fixture(t, beforeAllowance) {
   await db.exec(initialMigration);
   await beforeAllowance?.(db);
   await db.exec(allowanceMigration);
+  await db.exec(recipientMigration);
   const sql = async (statement, args) => (await db.query(statement, args)).rows;
   const rpc = async (name, args) => {
     if (name === "record_minutes") {
@@ -113,8 +114,16 @@ test("12 deduped minutes across both devices produce one $7 test charge and ledg
   });
   assert.deepEqual(await (await nightly(post(envValues.NIGHTLY_TOKEN, {}))).json(), { mode: "test", processed: [] });
   assert.equal(requests, 1);
-  assert.deepEqual(await sql("select amount_cents, status from public.donation_ledger"),
-    [{ amount_cents: 700, status: "test_only" }]);
+  assert.deepEqual(await sql(`select day::text, amount_cents, status, recipient_name, recipient_ein, donation_url
+    from public.donation_ledger`),
+    [{
+      day: closedDay,
+      amount_cents: 700,
+      status: "test_only",
+      recipient_name: "Ann & Robert H. Lurie Children's Hospital of Chicago Foundation",
+      recipient_ein: "36-3357006",
+      donation_url: "https://my.luriechildrens.org/page/43035/donate/1",
+    }]);
   assert.deepEqual(await sql("select minutes, free_minutes_applied from public.daily_charges"),
     [{ minutes: 12, free_minutes_applied: 5 }]);
   assert.deepEqual(await sql("select ordinal from public.minute_events where late = true"), [{ ordinal: 8 }]);
@@ -143,17 +152,21 @@ test("days at or below the daily allowance skip Stripe and apply the configured 
     [{ minutes: 4, free_minutes_applied: 3 }, { minutes: 5, free_minutes_applied: 3 }]);
 });
 
-test("the allowance migration preserves amounts and keys for existing pending charges", async (t) => {
+test("migrations preserve existing pending charges and leave past donation recipients unspecified", async (t) => {
   const { rpc, sql } = await fixture(t, async (db) => {
     await db.exec(`insert into public.daily_charges
       (day, minutes, stripe_customer, stripe_payment_method, stripe_idempotency_key)
-      values (current_date - 2, 4, 'cus_original', 'pm_original', 'original-key')`);
+      values (current_date - 2, 4, 'cus_original', 'pm_original', 'original-key'),
+             (current_date - 3, 6, 'cus_original', 'pm_original', 'complete-key');
+      select public.finish_daily_charge(current_date - 3, 'succeeded', 'pi_already_paid');`);
   });
   const [charge] = await rpc("claim_daily_charge", { p_customer: "cus_new", p_payment_method: "pm_new" });
   assert.equal(charge.amount_cents, 400);
   assert.equal(charge.stripe_idempotency_key, "original-key");
-  assert.deepEqual(await sql("select free_minutes_applied from public.daily_charges"),
+  assert.deepEqual(await sql("select free_minutes_applied from public.daily_charges where status = 'pending'"),
     [{ free_minutes_applied: 0 }]);
+  assert.deepEqual(await sql("select amount_cents, recipient_name, recipient_ein, donation_url from public.donation_ledger"),
+    [{ amount_cents: 600, recipient_name: null, recipient_ein: null, donation_url: null }]);
 });
 
 test("an interrupted Stripe request reuses the original snapshot and key after config changes", async (t) => {

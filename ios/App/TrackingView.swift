@@ -59,6 +59,12 @@ struct TrackingView: View {
                 } footer: {
                     Text("Both devices share one daily allowance. Extra minutes cost $1 in Stripe test mode.")
                 }
+                Section {
+                    Link(
+                        "Donate to Lurie Children’s",
+                        destination: URL(string: "https://my.luriechildrens.org/page/43035/donate/1")!
+                    )
+                }
             }
             .navigationTitle("Instagram Tax")
             .familyActivityPicker(isPresented: $showingPicker, selection: $selection)
