@@ -16,7 +16,7 @@ function render(state) {
   form.elements.timeZone.value = state.timeZone;
   form.elements.token.value = "";
   form.elements.token.placeholder = "Saved on this device";
-  today.textContent = `${state.minutes} min today · $${state.minutes} test total · ${state.synced} min synced`;
+  today.textContent = `${state.minutes} min today · ${state.synced} min synced`;
   status.textContent = state.uploadStatus;
 }
 

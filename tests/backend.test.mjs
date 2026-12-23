@@ -5,7 +5,10 @@ import { PGlite } from "@electric-sql/pglite";
 import { minuteHandler } from "../supabase/functions/_shared/ingest.mjs";
 import { nightlyHandler } from "../supabase/functions/_shared/billing.mjs";
 
-const migration = await readFile(new URL("../supabase/migrations/202612230001_tax.sql", import.meta.url), "utf8");
+const [initialMigration, allowanceMigration] = await Promise.all(
+  ["202612230001_tax.sql", "202612230002_daily_allowance.sql"]
+    .map((file) => readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8")),
+);
 const envValues = {
   IOS_DEVICE_TOKEN: "i".repeat(32),
   CHROME_DEVICE_TOKEN: "c".repeat(32),
@@ -23,11 +26,13 @@ function post(token, body) {
   });
 }
 
-async function fixture(t) {
+async function fixture(t, beforeAllowance) {
   const db = new PGlite();
   t.after(() => db.close());
   await db.exec("create role anon; create role authenticated; create role service_role bypassrls;");
-  await db.exec(migration);
+  await db.exec(initialMigration);
+  await beforeAllowance?.(db);
+  await db.exec(allowanceMigration);
   const sql = async (statement, args) => (await db.query(statement, args)).rows;
   const rpc = async (name, args) => {
     if (name === "record_minutes") {
@@ -81,11 +86,12 @@ test("authenticates each source, backfills missed thresholds and deduplicates re
   await assert.rejects(() => sql("select public.record_minutes('ios', current_date, 1)"), /permission denied/);
 });
 
-test("one nightly test charge totals both devices, locks the snapshot and records a ledger row", async (t) => {
+test("12 deduped minutes across both devices produce one $7 test charge and ledger entry", async (t) => {
   const { ingest, closedDay, today, env, rpc, sql } = await fixture(t);
   const report = (token, through, day = closedDay) => ingest(post(token, { day, through }));
-  await report(envValues.IOS_DEVICE_TOKEN, 3);
-  await report(envValues.CHROME_DEVICE_TOKEN, 2);
+  await report(envValues.IOS_DEVICE_TOKEN, 7);
+  await report(envValues.CHROME_DEVICE_TOKEN, 5);
+  await report(envValues.IOS_DEVICE_TOKEN, 7);
   await report(envValues.CHROME_DEVICE_TOKEN, 15, today);
 
   let requests = 0;
@@ -94,27 +100,65 @@ test("one nightly test charge totals both devices, locks the snapshot and record
     assert.equal(url, "https://api.stripe.com/v1/payment_intents");
     assert.equal(request.headers.Authorization, "Bearer sk_test_fake");
     assert.match(request.headers["Idempotency-Key"], new RegExp(`^instagram-tax:.+:${closedDay}$`));
-    assert.equal(request.body.get("amount"), "500");
+    assert.equal(request.body.get("amount"), "700");
     assert.equal(request.body.get("off_session"), "true");
     assert.equal(request.body.get("confirm"), "true");
-    await report(envValues.IOS_DEVICE_TOKEN, 4);
+    await report(envValues.IOS_DEVICE_TOKEN, 8);
     return Response.json(paidIntent(request.body));
   });
   assert.equal((await nightly(post(envValues.CHROME_DEVICE_TOKEN, {}))).status, 401);
   const result = await nightly(post(envValues.NIGHTLY_TOKEN, {}));
   assert.deepEqual(await result.json(), {
-    mode: "test", processed: [{ day: closedDay, status: "succeeded", amount_cents: 500 }],
+    mode: "test", processed: [{ day: closedDay, status: "succeeded", amount_cents: 700 }],
   });
   assert.deepEqual(await (await nightly(post(envValues.NIGHTLY_TOKEN, {}))).json(), { mode: "test", processed: [] });
   assert.equal(requests, 1);
   assert.deepEqual(await sql("select amount_cents, status from public.donation_ledger"),
-    [{ amount_cents: 500, status: "test_only" }]);
-  assert.deepEqual(await sql("select ordinal from public.minute_events where late = true"), [{ ordinal: 4 }]);
+    [{ amount_cents: 700, status: "test_only" }]);
+  assert.deepEqual(await sql("select minutes, free_minutes_applied from public.daily_charges"),
+    [{ minutes: 12, free_minutes_applied: 5 }]);
+  assert.deepEqual(await sql("select ordinal from public.minute_events where late = true"), [{ ordinal: 8 }]);
 });
 
-test("an interrupted Stripe request reuses the original snapshot and key", async (t) => {
+test("days at or below the daily allowance skip Stripe and apply the configured allowance per day", async (t) => {
   const { ingest, closedDay, env, rpc, sql } = await fixture(t);
-  await ingest(post(envValues.IOS_DEVICE_TOKEN, { day: closedDay, through: 2 }));
+  await sql("select public.record_minutes('ios', $1::date - 1, 2)", [closedDay]);
+  await sql("select public.record_minutes('chrome', $1::date - 1, 2)", [closedDay]);
+  await ingest(post(envValues.IOS_DEVICE_TOKEN, { day: closedDay, through: 3 }));
+  await ingest(post(envValues.CHROME_DEVICE_TOKEN, { day: closedDay, through: 2 }));
+  const auth = () => post(envValues.NIGHTLY_TOKEN, {});
+  const skipStripe = nightlyHandler(env, rpc, () => assert.fail("Unexpected Stripe request"));
+  assert.deepEqual(await (await skipStripe(auth())).json(), { mode: "test", processed: [] });
+  assert.deepEqual(await sql("select day from public.daily_charges"), []);
+
+  await sql("update public.tax_settings set free_minutes_per_day = 3");
+  const nightly = nightlyHandler(env, rpc, async (_url, request) => {
+    const day = request.body.get("metadata[instagram_tax_day]");
+    return Response.json(paidIntent(request.body, "pi_" + day));
+  });
+  const result = await nightly(auth());
+  assert.equal(result.status, 200);
+  assert.deepEqual((await result.json()).processed.map(({ amount_cents }) => amount_cents), [100, 200]);
+  assert.deepEqual(await sql("select minutes, free_minutes_applied from public.daily_charges order by day"),
+    [{ minutes: 4, free_minutes_applied: 3 }, { minutes: 5, free_minutes_applied: 3 }]);
+});
+
+test("the allowance migration preserves amounts and keys for existing pending charges", async (t) => {
+  const { rpc, sql } = await fixture(t, async (db) => {
+    await db.exec(`insert into public.daily_charges
+      (day, minutes, stripe_customer, stripe_payment_method, stripe_idempotency_key)
+      values (current_date - 2, 4, 'cus_original', 'pm_original', 'original-key')`);
+  });
+  const [charge] = await rpc("claim_daily_charge", { p_customer: "cus_new", p_payment_method: "pm_new" });
+  assert.equal(charge.amount_cents, 400);
+  assert.equal(charge.stripe_idempotency_key, "original-key");
+  assert.deepEqual(await sql("select free_minutes_applied from public.daily_charges"),
+    [{ free_minutes_applied: 0 }]);
+});
+
+test("an interrupted Stripe request reuses the original snapshot and key after config changes", async (t) => {
+  const { ingest, closedDay, env, rpc, sql } = await fixture(t);
+  await ingest(post(envValues.IOS_DEVICE_TOKEN, { day: closedDay, through: 7 }));
   const requests = [];
   const stripe = async (_url, request) => {
     requests.push([request.headers["Idempotency-Key"], request.body.toString()]);
@@ -124,6 +168,7 @@ test("an interrupted Stripe request reuses the original snapshot and key", async
   const auth = () => post(envValues.NIGHTLY_TOKEN, {});
   assert.equal((await nightlyHandler(env, rpc, stripe)(auth())).status, 503);
 
+  await sql("update public.tax_settings set free_minutes_per_day = 0");
   const updated = (name) => name === "STRIPE_TEST_PAYMENT_METHOD" ? "pm_new" : env(name);
   assert.equal((await nightlyHandler(updated, rpc, stripe)(auth())).status, 200);
   assert.deepEqual(requests[0], requests[1]);
@@ -132,7 +177,7 @@ test("an interrupted Stripe request reuses the original snapshot and key", async
 
 test("expired retries and card declines require review and never create a donation row", async (t) => {
   const { ingest, closedDay, env, rpc, sql } = await fixture(t);
-  await ingest(post(envValues.IOS_DEVICE_TOKEN, { day: closedDay, through: 1 }));
+  await ingest(post(envValues.IOS_DEVICE_TOKEN, { day: closedDay, through: 6 }));
   const auth = () => post(envValues.NIGHTLY_TOKEN, {});
   let requests = 0;
   const nightly = nightlyHandler(env, rpc, async () => {
@@ -146,7 +191,7 @@ test("expired retries and card declines require review and never create a donati
   assert.deepEqual(await sql("select status, error_code from public.daily_charges"),
     [{ status: "review", error_code: "retry_window_expired" }]);
 
-  await sql("select public.record_minutes('ios', $1::date - 1, 1)", [closedDay]);
+  await sql("select public.record_minutes('ios', $1::date - 1, 6)", [closedDay]);
   const decline = nightlyHandler(env, rpc, async () =>
     Response.json({ error: { code: "card_declined", payment_intent: { id: "pi_declined" } } }, { status: 402 }));
   assert.equal((await decline(auth())).status, 200);

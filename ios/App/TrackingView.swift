@@ -57,7 +57,7 @@ struct TrackingView: View {
                         Text(status).font(.footnote).accessibilityAddTraits(.updatesFrequently)
                     }
                 } footer: {
-                    Text("$1 per recorded minute. Stripe runs in test mode.")
+                    Text("Both devices share one daily allowance. Extra minutes cost $1 in Stripe test mode.")
                 }
             }
             .navigationTitle("Instagram Tax")
